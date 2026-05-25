@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Make a Wish Anne</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #040006;
+      --crimson: #80001c;
+      --red: #af1426;
+      --gold: #c59b27;
+      --gold-light: #f3d375;
+      --cream: #f4ecd8;
+      --cream-muted: rgba(244, 236, 216, 0.72);
+      --transition-smooth: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      --glass-bg: rgba(128, 0, 28, 0.07);
+      --glass-border: rgba(197, 155, 39, 0.22);
+      --glow-crimson: 0 0 50px rgba(175, 20, 38, 0.22);
+      --glow-gold: 0 0 35px rgba(197, 155, 39, 0.18);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      overflow-x: hidden;
+      font-family: 'IM Fell English', serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--cream);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse 75% 65% at 50% 55%, rgba(150,0,32,0.22) 0%, transparent 68%);
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(ellipse at center, transparent 32%, rgba(0,0,0,0.92) 100%);
+    }
+
+    .grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      animation: grain 0.5s steps(1) infinite;
+    }
+    @keyframes grain {
+      0%,100%{transform:translate(0,0)} 10%{transform:translate(-2%,-3%)}
+      20%{transform:translate(2%,1%)} 30%{transform:translate(-1%,4%)}
+      40%{transform:translate(3%,-2%)} 50%{transform:translate(-3%,1%)}
+      60%{transform:translate(1%,3%)} 70%{transform:translate(-2%,-1%)}
+      80%{transform:translate(4%,2%)} 90%{transform:translate(-1%,-4%)}
+    }
+
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+
+    .page {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6rem 1.5rem 4rem;
+      text-align: center;
+      width: 100%;
+    }
+
+    .back {
+      position: fixed;
+      top: 2rem;
+      left: 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+      text-decoration: none;
+      z-index: 200;
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+    }
+    .back:hover { color: var(--gold-light); transform: translateX(-5px); }
+
+    .heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: clamp(2.1rem, 5.5vw, 3.5rem);
+      color: var(--cream);
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 60px rgba(140,0,28,0.3);
+    }
+    .instruction {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--cream-muted);
+      letter-spacing: 0.12em;
+      margin: 0.6rem 0 3.5rem;
+    }
+
+    .cake-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .candles-row {
+      display: flex;
+      gap: 1.85rem;
+      margin-bottom: -2px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .candle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .candle:not(.out):hover { transform: scale(1.1) translateY(-3px); }
+    .candle:not(.out):active { transform: scale(0.96); }
+
+    .flame-wrap {
+      position: relative;
+      width: 22px;
+      height: 38px;
+      margin-bottom: 2px;
+    }
+
+    .glow {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 46px;
+      height: 46px;
+      background: radial-gradient(circle, rgba(255,210,60,0.38) 0%, transparent 72%);
+      animation: glowFlicker 0.45s ease-in-out infinite alternate;
+      pointer-events: none;
+      border-radius: 50%;
+    }
+
+    .flame {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 13px;
+      height: 28px;
+      background: radial-gradient(ellipse 55% 75% at 50% 82%,
+        #ffffff 0%,
+        #fff9a0 18%,
+        #ffcc30 42%,
+        #ff7800 68%,
+        var(--red) 100%
+      );
+      border-radius: 50% 50% 30% 30% / 62% 62% 38% 38%;
+      animation: flameDance 0.42s ease-in-out infinite alternate;
+      transform-origin: center bottom;
+      box-shadow: 0 0 14px rgba(255,180,30,0.55), 0 0 28px rgba(200,60,0,0.3);
+    }
+
+    .flame::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 12px;
+      background: radial-gradient(ellipse at center, rgba(255,255,240,0.9), transparent 80%);
+      border-radius: 50%;
+    }
+
+    @keyframes flameDance {
+      from { transform: translateX(-50%) rotate(-2deg) scaleX(0.92) scaleY(1.03); }
+      to   { transform: translateX(-50%) rotate(2.5deg) scaleX(1.08) scaleY(0.95); }
+    }
+    @keyframes glowFlicker {
+      from { opacity: 0.55; transform: translateX(-50%) scale(0.92); }
+      to   { opacity: 1;    transform: translateX(-50%) scale(1.12); }
+    }
+
+    .smoke {
+      display: none;
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .smoke-particle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: rgba(200,200,200,0.55);
+      border-radius: 50%;
+      animation: smokePuff 1.4s ease-out forwards;
+    }
+    @keyframes smokePuff {
+      0%   { transform: translateY(0) scale(1) translateX(0); opacity: 0.6; }
+      100% { transform: translateY(-40px) scale(3) translateX(4px); opacity: 0; }
+    }
+
+    .candle.out .flame,
+    .candle.out .glow { display: none !important; }
+    .candle.out .smoke { display: block; }
+
+    .candle-body {
+      width: 13px;
+      height: 64px;
+      background: linear-gradient(
+        90deg,
+        #d8b8c4 0%,
+        #f8eef2 35%,
+        #c890a2 75%,
+        #9a5568 100%
+      );
+      border-radius: 2px 2px 3px 3px;
+      position: relative;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.45), inset 1px 0 0 rgba(255,240,245,0.6);
+    }
+    .candle-body::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 2px;
+      width: 3px;
+      height: 14px;
+      background: rgba(255,245,248,0.65);
+      border-radius: 0 0 3px 3px;
+    }
+
+    .wick {
+      width: 1.5px;
+      height: 7px;
+      background: linear-gradient(180deg, #222, #555);
+      border-radius: 1px;
+      margin-bottom: 0;
+    }
+
+    .cake { display: flex; flex-direction: column; align-items: center; }
+
+    .layer {
+      position: relative;
+      border-radius: 4px 4px 2px 2px;
+      overflow: visible;
+    }
+
+    .layer::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: -3px;
+      right: -3px;
+      height: 14px;
+      background: linear-gradient(180deg, #fff4f7 0%, #f0c8d8 100%);
+      border-radius: 50% 50% 0 0 / 14px 14px 0 0;
+      box-shadow: 0 -3px 8px rgba(128,0,28,0.12);
+    }
+
+    .layer-3 {
+      width: 124px; height: 62px;
+      background: linear-gradient(180deg, #480218 0%, #280010 100%);
+      box-shadow: inset 0 -3px 10px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .layer-2 {
+      width: 196px; height: 70px;
+      background: linear-gradient(180deg, #5e0320 0%, #380010 100%);
+      margin-top: 3px;
+      box-shadow: inset 0 -3px 10px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .layer-1 {
+      width: 268px; height: 80px;
+      background: linear-gradient(180deg, #720524 0%, #450014 100%);
+      margin-top: 3px;
+      border-radius: 4px 4px 6px 6px;
+      box-shadow: inset 0 -3px 12px rgba(0,0,0,0.45), 0 6px 18px rgba(0,0,0,0.6);
+    }
+
+    .layer::after {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      color: rgba(244,236,216,0.72);
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .layer-3::after { content: '✦  happy birthday  ✦'; font-size: 10px; }
+    .layer-2::after { content: '❤  Anne  ❤'; font-size: 15.5px; font-weight: 400; color: var(--gold-light); text-shadow: 0 0 12px rgba(243,211,117,0.4); }
+    .layer-1::after { content: '❦  zen dyali  ❦'; font-size: 14px; }
+
+    .plate {
+      width: 315px;
+      height: 13px;
+      background: linear-gradient(180deg, #200d1a 0%, #0c0208 100%);
+      border-radius: 0 0 100px 100px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+    }
+
+    .counter {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gold);
+      margin-top: 2.75rem;
+      min-height: 1.6em;
+      transition: color 0.6s ease;
+    }
+    .counter.granted { color: var(--gold-light); }
+    .tip {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      color: rgba(244,236,216,0.28);
+      margin-top: 0.5rem;
+    }
+
+    .wish-box {
+      max-width: 560px;
+      background: rgba(8,1,5,0.9);
+      border: 1px solid var(--glass-border);
+      border-radius: 2px;
+      padding: 3.25rem;
+      margin-top: 3rem;
+      box-shadow: 0 35px 90px rgba(0,0,0,0.92), var(--glow-crimson), inset 0 0 40px rgba(0,0,0,0.5);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: none;
+      animation: riseIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .wish-box p {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 1.35rem;
+      color: var(--cream);
+      line-height: 1.85;
+    }
+    .wish-name {
+      font-size: 2.1rem;
+      font-weight: 400;
+      color: var(--gold-light);
+      display: block;
+      margin-bottom: 1.6rem;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 25px rgba(243,211,117,0.3);
+    }
+
+    .wish-btn {
+      display: inline-block;
+      margin-top: 2.75rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-decoration: none;
+      padding: 15px 34px;
+      border: 1px solid rgba(197,155,39,0.5);
+      background: var(--glass-bg);
+      transition: var(--transition-smooth);
+    }
+    .wish-btn:hover {
+      background: var(--crimson);
+      border-color: var(--red);
+      color: #fff;
+      box-shadow: var(--glow-crimson);
+      transform: translateY(-3px);
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="confetti"></canvas>
+  <a href="index.html" class="back">← Back</a>
+
+  <div class="page">
+    <h1 class="heading">Close your eyes…</h1>
+    <p class="instruction">Tap each candle to blow it out &amp; make a wish</p>
+
+    <div class="cake-wrap">
+      <div class="candles-row" id="candlesRow"></div>
+      <div class="cake">
+        <div class="layer layer-3"></div>
+        <div class="layer layer-2"></div>
+        <div class="layer layer-1"></div>
+      </div>
+      <div class="plate"></div>
+    </div>
+
+    <p class="counter" id="counter">3 candles remain…</p>
+    <p class="tip"   id="tip">Tap a candle to blow it out</p>
+
+    <div class="wish-box" id="wishBox">
+      <p>
+        <span class="wish-name">Anne ❤</span>
+        Your wish has been heard by every star in the sky.<br><br>
+        May this year bring you all the joy, love, and magic<br>
+        you so deeply deserve.<br><br>
+        I will love you forever and ever.
+      </p>
+      <a href="letter.html" class="wish-btn">Read your letter →</a>
+    </div>
+  </div>
+
+  <script>
+    const N_CANDLES = 3;
+    let blown = 0;
+
+    const row       = document.getElementById('candlesRow');
+    const counterEl = document.getElementById('counter');
+    const tipEl     = document.getElementById('tip');
+    const wishBox   = document.getElementById('wishBox');
+    const canvas    = document.getElementById('confetti');
+    const ctx       = canvas.getContext('2d');
+
+    for (let i = 0; i < N_CANDLES; i++) {
+      const c = document.createElement('div');
+      c.className = 'candle';
+      c.innerHTML = `
+        <div class="flame-wrap">
+          <div class="glow"></div>
+          <div class="flame"></div>
+          <div class="smoke">
+            <div class="smoke-particle" style="left:-4px;animation-delay:0s"></div>
+            <div class="smoke-particle" style="left:4px;animation-delay:0.18s"></div>
+            <div class="smoke-particle" style="left:0px;animation-delay:0.36s"></div>
+          </div>
+        </div>
+        <div class="wick"></div>
+        <div class="candle-body"></div>
+      `;
+      c.addEventListener('click',    ()  => blowOut(c));
+      c.addEventListener('touchend', (e) => { e.preventDefault(); blowOut(c); });
+      row.appendChild(c);
+    }
+
+    function blowOut(candle) {
+      if (candle.classList.contains('out')) return;
+      candle.classList.add('out');
+      blown++;
+      const remaining = N_CANDLES - blown;
+      if (remaining === 0) {
+        counterEl.textContent = 'Your wish is granted ✦';
+        counterEl.classList.add('granted');
+        tipEl.style.display = 'none';
+        setTimeout(launchConfetti, 250);
+        setTimeout(() => { wishBox.style.display = 'block'; }, 1900);
+      } else {
+        counterEl.textContent = `${remaining} candle${remaining > 1 ? 's' : ''} remain${remaining === 1 ? 's' : ''}…`;
+      }
+    }
+
+    function launchConfetti() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#c9a030','#f0cc60','#c0192f','#ff6b8a','#fff5dc','#e87030','#ffffff','#ff9eb5'];
+      const pieces = Array.from({ length: 180 }, () => ({
+        x:      Math.random() * canvas.width,
+        y:      -20 - Math.random() * 80,
+        r:      3 + Math.random() * 5,
+        color:  colors[Math.floor(Math.random() * colors.length)],
+        vx:     (Math.random() - 0.5) * 5.5,
+        vy:     1.8 + Math.random() * 4.5,
+        rot:    Math.random() * Math.PI * 2,
+        rspeed: (Math.random() - 0.5) * 0.22,
+        shape:  Math.random() > 0.45 ? 'rect' : 'circle',
+        w:      4 + Math.random() * 9,
+        h:      9 + Math.random() * 13,
+        alpha:  1,
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        pieces.forEach(p => {
+          p.x  += p.vx;
+          p.y  += p.vy;
+          p.vy += 0.07;
+          p.rot += p.rspeed;
+          if (p.y > canvas.height * 0.65) p.alpha -= 0.018;
+          if (p.alpha > 0 && p.y < canvas.height + 30) alive = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'rect') { ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); }
+          else { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI*2); ctx.fill(); }
+          ctx.restore();
+        });
+        if (alive && frame < 280) { frame++; requestAnimationFrame(animate); }
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
